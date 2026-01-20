@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur d'IMC</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      background-color: white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 25px;
+      width: 100%;
+      max-width: 400px;
+      animation: fadeIn 0.7s ease-in-out;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      border-color: #4CAF50;
+      box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+      outline: none;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+      transform: scale(1.03);
+    }
+
+    #resultat {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: #f9f9f9;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+
+    .conseil {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+      font-weight: normal;
+    }
+
+    .erreur {
+      color: red;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Calculateur d'IMC</h1>
+
+    <div class="input-group">
+      <label for="poids">Poids (kg) :</label>
+      <input type="number" id="poids" placeholder="Ex : 68.5" step="0.1" min="1" />
+      <div class="erreur" id="erreur-poids"></div>
+    </div>
+
+    <div class="input-group">
+      <label for="taille">Taille (cm) :</label>
+      <input type="number" id="taille" placeholder="Ex : 175" min="1" />
+      <div class="erreur" id="erreur-taille"></div>
+    </div>
+
+    <button id="calculer">Calculer mon IMC</button>
+
+    <div id="resultat"></div>
+  </div>
+
+  <script>
+    const poidsInput = document.getElementById("poids");
+    const tailleInput = document.getElementById("taille");
+    const calculerBtn = document.getElementById("calculer");
+    const resultatDiv = document.getElementById("resultat");
+    const erreurPoids = document.getElementById("erreur-poids");
+    const erreurTaille = document.getElementById("erreur-taille");
+
+    function validerInputs() {
+      let estValide = true;
+      erreurPoids.textContent = "";
+      erreurTaille.textContent = "";
+
+      const poids = parseFloat(poidsInput.value);
+      const taille = parseFloat(tailleInput.value);
+
+      if (isNaN(poids) || poids <= 0) {
+        erreurPoids.textContent = "Veuillez entrer un poids valide (ex : 68.5)";
+        estValide = false;
+      }
+      if (isNaN(taille) || taille <= 0) {
+        erreurTaille.textContent = "Veuillez entrer une taille valide (ex : 175)";
+        estValide = false;
+      }
+
+      return estValide;
+    }
+
+    function calculerIMC(poids, taille) {
+      const tailleEnMetres = taille / 100;
+      return poids / (tailleEnMetres * tailleEnMetres);
+    }
+
+    function interpreterIMC(imc) {
+      if (imc < 16.5) {
+        return {
+          categorie: "Dénutrition",
+          couleur: "#ff4d4d",
+          risques: "Risque élevé de carences nutritionnelles, anémie, ostéoporose, et affaiblissement du système immunitaire.",
+          conseil: "Une consultation médicale est <strong>impérative</strong>. Il est essentiel d'augmenter progressivement votre apport calorique sous surveillance médicale pour éviter le syndrome de renutrition inappropriée."
+        };
+      } else if (imc < 18.5) {
+        return {
+          categorie: "Maigreur",
+          couleur: "#ffa64d",
+          risques: "Fatigue, baisse d'énergie, et fragilité osseuse potentielle.",
+          conseil: "Visez une prise de poids progressive. Intégrez des collations nutritives (fruits secs, oléagineux) et privilégiez des aliments à haute densité énergétique (avocats, huiles végétales de qualité)."
+        };
+      } else if (imc < 25) {
+        return {
+          categorie: "Poids normal",
+          couleur: "#4CAF50",
+          risques: "Faible risque de maladies cardiovasculaires et métaboliques liées au poids.",
+          conseil: "Maintenez vos habitudes ! L'équilibre passe par la variété : continuez à manger de tout en quantités adaptées et gardez une activité physique régulière pour le plaisir et la santé."
+        };
+      } else if (imc < 30) {
+        return {
+          categorie: "Surpoids",
+          couleur: "#ffa64d",
+          risques: "Risque accru de fatigue, d'essoufflement à l'effort, et de douleurs articulaires.",
+          conseil: "Pas de régime drastique. Essayez de réduire les sucres rapides et les graisses saturées. Augmentez votre activité quotidienne (marche, escaliers) pour atteindre 30 min par jour."
+        };
+      } else if (imc < 35) {
+        return {
+          categorie: "Obésité modérée",
+          couleur: "#ff4d4d",
+          risques: "Augmentation des risques de diabète de type 2, hypertension et maladies cardiovasculaires.",
+          conseil: "Consultez un nutritionniste pour un bilan personnalisé. L'objectif est de stabiliser le poids puis de le réduire doucement. Privilégiez les aliments bruts et cuisinés maison."
+        };
+      } else if (imc < 40) {
+        return {
+          categorie: "Obésité sévère",
+          couleur: "#ff1a1a",
+          risques: "Risques importants de complications métaboliques, respiratoires (apnée du sommeil) et articulaires.",
+          conseil: "Un suivi pluridisciplinaire (médecin, diététicien, psychologue) est recommandé. Fixez-vous des objectifs réalistes, comme perdre 5 à 10% de votre poids initial pour améliorer votre santé."
+        };
+      } else {
+        return {
+          categorie: "Obésité morbide",
+          couleur: "#cc0000",
+          risques: "Situation critique pour la santé (maladies cardiaques, AVC, problèmes rénaux).",
+          conseil: "Une prise en charge médicale spécialisée est nécessaire. Discutez avec votre médecin des options thérapeutiques (suivi intensif, chirurgie bariatrique si indiquée)."
+        };
+      }
+    }
+
+    calculerBtn.addEventListener("click", () => {
+      if (!validerInputs()) return;
+
+      const poids = parseFloat(poidsInput.value);
+      const taille = parseFloat(tailleInput.value);
+      const imc = calculerIMC(poids, taille);
+      const interpretation = interpreterIMC(imc);
+
+      resultatDiv.style.display = "block";
+      resultatDiv.style.backgroundColor = interpretation.couleur + "20"; // Ajoute de la transparence (hex alpha approx)
+      resultatDiv.style.border = "2px solid " + interpretation.couleur;
+
+      resultatDiv.innerHTML = `
+        <div style="font-size: 1.2em; margin-bottom: 10px;">Votre IMC est de <strong>${imc.toFixed(1)}</strong></div>
+        <div style="font-size: 1.1em; margin-bottom: 15px;">Catégorie : <span style="color:${interpretation.couleur}; font-weight: bold;">${interpretation.categorie}</span></div>
+        
+        <div class="conseil" style="text-align: left; margin-top: 15px; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 10px;">
+          <p style="margin: 5px 0;"><strong>⚠️ Risques :</strong> ${interpretation.risques}</p>
+          <p style="margin: 10px 0;"><strong>💡 Conseil :</strong> ${interpretation.conseil}</p>
+        </div>
+      `;
+    });
+  </script>
+</body>
+
+</html>
